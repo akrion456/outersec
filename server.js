@@ -27,8 +27,9 @@ io.on('connection', socket => {
     socket.broadcast.volatile.emit('player:moved', p);
   });
   socket.on('world:harvest', ({ id }) => {
-    if (typeof id !== 'string' || id.length > 50) return;
-    socket.broadcast.emit('world:harvested', id);
+    if (typeof id !== 'string' || id.length > 50 || harvested.has(id)) return;
+    harvested.add(id);
+    io.emit('world:harvested', id);
   });
   socket.on('disconnect', () => { players.delete(socket.id); io.emit('player:left', socket.id); });
 });
