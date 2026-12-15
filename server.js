@@ -7,6 +7,7 @@ const server = http.createServer(app);
 const io = new Server(server, { cors: { origin: process.env.CLIENT_ORIGIN || '*' } });
 const PORT = process.env.PORT || 3000;
 const players = new Map();
+const harvested = new Set();
 app.use(express.static(path.join(__dirname, 'public')));
 app.get('/health', (_req, res) => res.json({ ok: true, players: players.size }));
 io.on('connection', socket => {
@@ -15,7 +16,7 @@ io.on('connection', socket => {
     const color = ['#d57b59','#5c9b8a','#d2aa57','#8097cf','#b678a8'][players.size % 5];
     const player = { id: socket.id, name, color, x: (Math.random() - .5) * 8, z: (Math.random() - .5) * 8, yaw: 0 };
     players.set(socket.id, player);
-    socket.emit('welcome', { id: socket.id, players: [...players.values()] });
+    socket.emit('welcome', { id: socket.id, players: [...players.values()], harvested: [...harvested] });
     socket.broadcast.emit('player:joined', player);
   });
   socket.on('player:move', state => {
