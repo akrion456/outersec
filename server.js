@@ -37,7 +37,7 @@ const server = http.createServer((request, response) => {
     return;
   }
   const filePath = path.resolve(publicRoot, '.' + pathname);
-  if (!filePath.startsWith(publicRoot + path.sep) && filePath !== path.join(publicRoot, 'index.html')) {
+  if (!filePath.startsWith(publicRoot + path.sep) && filePath !== publicRoot) {
     response.writeHead(403);
     response.end('Forbidden');
     return;
