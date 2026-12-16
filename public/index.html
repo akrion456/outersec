@@ -1,56 +1,436 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>OUTERSEC — Survive together</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--ink:#17231e;--paper:#e9e9d8;--acid:#d4f06a;--muted:#a9b5a2;--line:#ffffff30}*{box-sizing:border-box}body{margin:0;background:#101914;color:#fff;font-family:'Space Grotesk',sans-serif;overflow:hidden}canvas{display:block}button,input{font:inherit}.hidden{display:none!important}.menu{position:fixed;inset:0;z-index:5;display:grid;grid-template-columns:1fr 1fr;background:#101914}.menu-art{position:relative;overflow:hidden;background:linear-gradient(180deg,#b3c9b0 0%,#d9d4b0 43%,#657e5c 44%,#263d2d 100%)}.menu-art:before{content:'';position:absolute;width:60vw;height:60vw;border-radius:50%;background:#e8e4ba;top:-32vw;left:-12vw;opacity:.8}.ridge{position:absolute;inset:auto -10% 0;height:52%;background:#536d4c;clip-path:polygon(0 46%,12% 21%,25% 50%,41% 5%,55% 43%,73% 10%,100% 52%,100% 100%,0 100%)}.ridge.two{height:40%;background:#314b37;opacity:.92;clip-path:polygon(0 39%,18% 0,38% 52%,58% 17%,77% 55%,100% 12%,100% 100%,0 100%)}.menu-art-label{position:absolute;bottom:30px;left:34px;font:11px 'DM Mono';letter-spacing:.18em;color:#e5e9d8}.menu-panel{display:flex;flex-direction:column;justify-content:center;padding:8vw;max-width:740px}.eyebrow{font:11px 'DM Mono';letter-spacing:.2em;color:var(--acid)}h1{font-size:clamp(54px,8vw,108px);letter-spacing:-.09em;line-height:.85;margin:18px 0 20px;font-weight:700}.tagline{color:#adb8aa;font-size:15px;line-height:1.6;max-width:330px;margin:0 0 46px}.field-label{font:10px 'DM Mono';color:#adb8aa;letter-spacing:.17em;margin:0 0 10px}.name-input{width:min(100%,360px);padding:16px 15px;background:#1a2720;border:1px solid #ffffff2c;color:white;outline:none}.name-input:focus{border-color:var(--acid)}.play{display:block;width:min(100%,360px);margin-top:12px;padding:17px;border:0;background:var(--acid);color:#18221a;font-weight:700;letter-spacing:.08em;cursor:pointer;transition:transform .15s,background .15s}.play:hover{transform:translateY(-2px);background:#e5ff86}.menu-foot{margin-top:30px;color:#77857a;font:10px 'DM Mono';letter-spacing:.08em}.hud{position:fixed;inset:0;pointer-events:none;z-index:2}.topline{position:absolute;top:24px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:flex-start}.wordmark{font-size:18px;font-weight:700;letter-spacing:-.06em}.wordmark span{color:var(--acid)}.server-pill,.coords{font:10px 'DM Mono';letter-spacing:.1em;color:#d4ddd1;background:#101914bb;border:1px solid var(--line);padding:9px 12px}.server-pill i{display:inline-block;width:6px;height:6px;border-radius:50%;background:#b4d65d;margin-right:8px}.bottom-left{position:absolute;left:28px;bottom:26px}.hotbar{display:flex;gap:7px}.slot{width:62px;height:62px;border:1px solid #ffffff3d;background:#131d18d9;display:flex;flex-direction:column;justify-content:space-between;padding:6px 8px;color:#dfe6d6}.slot.active{border-color:var(--acid);box-shadow:inset 0 0 0 1px var(--acid)}.slot small{font:9px 'DM Mono';color:#9ba99b}.slot b{font:12px 'DM Mono'}.bottom-right{position:absolute;right:28px;bottom:26px;text-align:right;font:10px 'DM Mono';letter-spacing:.08em;color:#d5ded2;line-height:2}.prompt{position:absolute;left:50%;top:61%;transform:translate(-50%,-50%);padding:11px 15px;background:#101914e8;border:1px solid #ffffff45;font-size:12px;color:#fff;white-space:nowrap}.prompt strong{color:var(--acid);font-family:'DM Mono'}.crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #ffffffb0;border-radius:50%;transform:translate(-50%,-50%)}.map-wrap{position:fixed;inset:0;z-index:4;background:#0d1712eF;display:flex;align-items:center;justify-content:center}.map-card{width:min(82vw,780px);aspect-ratio:1.25;position:relative;border:1px solid #ffffff3d;background:#21342a;padding:20px}.map-title{font:11px 'DM Mono';letter-spacing:.16em;color:var(--acid);margin-bottom:13px}.map-canvas{width:100%;height:calc(100% - 34px);background:#75845b}.map-hint{position:absolute;right:20px;top:20px;color:#aab8a7;font:9px 'DM Mono'}#craft{position:fixed;z-index:3;top:50%;left:50%;transform:translate(-50%,-50%);width:280px;padding:20px;background:#101914ef;border:1px solid #ffffff40;pointer-events:auto}.craft-head{font:11px 'DM Mono';color:var(--acid);letter-spacing:.14em;margin-bottom:16px}.recipe{display:flex;justify-content:space-between;padding:12px 0;border-top:1px solid #ffffff22;font-size:12px}.recipe button{background:transparent;color:var(--acid);border:1px solid #ffffff45;padding:5px 9px;cursor:pointer}.toast{position:fixed;top:83px;left:50%;transform:translateX(-50%);z-index:6;color:#edf4e5;background:#16241aeb;border:1px solid #ffffff31;padding:10px 15px;font:11px 'DM Mono';opacity:0;transition:opacity .2s;pointer-events:none}.toast.show{opacity:1}.mobile-note{display:none}@media(max-width:700px){.menu{grid-template-columns:1fr}.menu-art{display:none}.menu-panel{padding:10vw}.topline{left:15px;right:15px;top:15px}.bottom-left{left:15px;bottom:15px}.bottom-right{right:15px;bottom:15px}.slot{width:48px;height:52px}.coords{display:none}.mobile-note{display:block;font:9px 'DM Mono';color:#aab8a7;margin-top:8px}}
-</style></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="theme-color" content="#93b9bd">
+  <meta name="description" content="A quiet first person walk through an open meadow.">
+  <title>Outersec — Open Meadow</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --ink: #f5f2e9;
+      --muted: rgba(245,242,233,.7);
+      --line: rgba(255,255,255,.2);
+      --glass: rgba(27,39,35,.28);
+      --mint: #c4e3ca;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #91b9bd; }
+    body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color: var(--ink); }
+    #world { position: fixed; inset: 0; display: block; width: 100%; height: 100%; }
+    .vignette { position: fixed; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 50% 43%, transparent 36%, rgba(19,38,34,.12) 100%), linear-gradient(180deg,rgba(18,36,39,.12),transparent 25%,transparent 72%,rgba(16,35,29,.22)); }
+    .hud { position: fixed; inset: 0; pointer-events: none; }
+    .brand { position: absolute; top: 28px; left: 30px; display: flex; align-items: center; gap: 12px; }
+    .mark { width: 35px; height: 35px; border: 1px solid rgba(255,255,255,.66); border-radius: 50%; display: grid; place-items: center; font: 600 12px/1 Georgia,serif; letter-spacing: -.08em; color: #fff; background: rgba(32,59,48,.15); box-shadow: 0 0 24px rgba(248,242,211,.13); }
+    .brand-copy { display: grid; gap: 3px; }
+    .brand-title { font-size: 11px; font-weight: 700; letter-spacing: .22em; text-transform: uppercase; }
+    .brand-sub { font-size: 9px; color: var(--muted); letter-spacing: .19em; text-transform: uppercase; }
+    .session { position: absolute; top: 31px; right: 31px; display: flex; align-items: center; gap: 9px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 999px; background: rgba(38,59,48,.17); backdrop-filter: blur(8px); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; color: rgba(255,255,255,.83); }
+    .live-dot { width: 6px; height: 6px; background: #d7edbd; border-radius: 50%; box-shadow: 0 0 10px #d7edbd; }
+    .reticle { position: absolute; left: 50%; top: 50%; width: 20px; height: 20px; transform: translate(-50%,-50%); opacity: .8; }
+    .reticle::before, .reticle::after { content: ""; position: absolute; background: rgba(255,255,255,.9); border-radius: 3px; box-shadow: 0 1px 5px rgba(14,32,24,.4); }
+    .reticle::before { width: 1px; height: 7px; left: 9px; top: 0; box-shadow: 0 13px 5px rgba(14,32,24,.4); }
+    .reticle::after { height: 1px; width: 7px; left: 0; top: 9px; box-shadow: 13px 0 5px rgba(14,32,24,.4); }
+    .reticle i { position: absolute; width: 2px; height: 2px; border-radius: 50%; background: white; left: 9px; top: 9px; }
+    .bottom-left { position: absolute; left: 30px; bottom: 26px; display: flex; align-items: end; gap: 18px; }
+    .location { padding-left: 13px; border-left: 1px solid rgba(255,255,255,.62); }
+    .eyebrow { color: rgba(255,255,255,.67); font-size: 8px; letter-spacing: .2em; text-transform: uppercase; }
+    .location-name { margin-top: 5px; font: 21px/1.1 Georgia, "Times New Roman", serif; letter-spacing: -.02em; }
+    .speed { display: grid; gap: 4px; padding-bottom: 1px; }
+    .speed-value { font: 17px/1 Georgia,serif; font-variant-numeric: tabular-nums; }
+    .speed-label { color: rgba(255,255,255,.65); font-size: 8px; letter-spacing: .18em; text-transform: uppercase; }
+    .controls { position: absolute; right: 30px; bottom: 25px; display: grid; gap: 7px; padding: 12px 14px; min-width: 191px; border: 1px solid rgba(255,255,255,.22); border-radius: 9px; background: rgba(25,43,38,.22); backdrop-filter: blur(8px); }
+    .control-row { display: flex; align-items: center; justify-content: space-between; gap: 20px; color: rgba(255,255,255,.74); font-size: 9px; letter-spacing: .08em; }
+    .keys { display: flex; align-items: center; gap: 3px; color: rgba(255,255,255,.95); }
+    kbd { min-width: 17px; height: 17px; display: inline-grid; place-items: center; padding: 0 4px; border: 1px solid rgba(255,255,255,.32); border-radius: 4px; background: rgba(255,255,255,.08); font: 8px/1 inherit; }
+    .play-hint { position: absolute; left: 50%; bottom: 31px; transform: translateX(-50%); padding: 8px 13px; color: rgba(255,255,255,.84); font-size: 9px; letter-spacing: .15em; text-transform: uppercase; text-shadow: 0 1px 8px rgba(15,35,28,.5); transition: opacity .4s ease, transform .4s ease; white-space: nowrap; }
+    .play-hint.hidden { opacity: 0; transform: translate(-50%,7px); }
+    .toast { position: absolute; top: 76px; left: 50%; transform: translate(-50%,-5px); opacity: 0; padding: 8px 12px; border-radius: 999px; background: rgba(29,48,41,.35); color: rgba(255,255,255,.82); font-size: 9px; letter-spacing: .12em; transition: opacity .25s,transform .25s; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+    .shade { position: absolute; inset: 0; opacity: 0; pointer-events: none; background: rgba(12,25,20,.17); transition: opacity .25s; }
+    .shade.on { opacity: 1; }
+    @media (max-width: 700px) {
+      .brand { top: 18px; left: 18px; }
+      .session { top: 20px; right: 18px; font-size: 8px; }
+      .bottom-left { left: 19px; bottom: 18px; gap: 12px; }
+      .location-name { font-size: 18px; }
+      .controls { right: 18px; bottom: 18px; min-width: 158px; padding: 10px; gap: 5px; }
+      .control-row { font-size: 8px; gap: 10px; }
+      .play-hint { bottom: 111px; }
+    }
+    @media (max-width: 430px) {
+      .controls { display: none; }
+      .bottom-left { bottom: 22px; }
+      .play-hint { bottom: 78px; }
+      .brand-sub { letter-spacing: .1em; }
+    }
+  </style>
+</head>
 <body>
-<div class="menu" id="menu"><div class="menu-art"><div class="ridge"></div><div class="ridge two"></div><div class="menu-art-label">A SHARED WORLD / BUILD 0.1.0</div></div><div class="menu-panel"><div class="eyebrow">MULTIPLAYER SURVIVAL / 01</div><h1>OUTER<br>SEC<span style="color:var(--acid)">.</span></h1><p class="tagline">A new world is waiting. Gather what you need, find your people, and make it yours.</p><label class="field-label" for="nickname">YOUR NAME</label><input id="nickname" class="name-input" maxlength="18" placeholder="Enter a nickname" autocomplete="nickname"><button id="play" class="play">ENTER THE WORLD ↗</button><div class="menu-foot">WASD MOVE &nbsp;·&nbsp; SPACE JUMP &nbsp;·&nbsp; E INTERACT &nbsp;·&nbsp; HOLD M MAP</div></div></div>
-<div class="hud hidden" id="hud"><div class="topline"><div class="wordmark">OUTER<span>SEC.</span></div><div class="server-pill"><i></i><span id="online">CONNECTING</span></div><div class="coords" id="coords">X 000 &nbsp; Z 000</div></div><div class="crosshair"></div><div class="prompt hidden" id="prompt"></div><div class="bottom-left"><div class="hotbar" id="hotbar"></div><div class="mobile-note">Click to lock mouse · Esc to release</div></div><div class="bottom-right">WASD MOVE &nbsp; SPACE JUMP<br>E GATHER / CRAFT &nbsp; LMB ATTACK<br>H CRAFTING &nbsp; HOLD M WORLD MAP</div></div>
-<div class="map-wrap hidden" id="map"><div class="map-card"><div class="map-title">WORLD MAP — THE OUTERLANDS</div><div class="map-hint">HOLD M TO VIEW</div><canvas class="map-canvas" id="mapCanvas" width="900" height="600"></canvas></div></div>
-<div id="craft" class="hidden"><div class="craft-head">FIELD CRAFTING <span style="float:right;cursor:pointer" id="closeCraft">[ H ]</span></div><div id="recipes"></div></div><div class="toast" id="toast"></div>
-<script src="/socket.io/socket.io.js"></script><script type="module" src="https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js"></script>
-<script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.161.0/build/three.module.js';
-const $=s=>document.querySelector(s), scene=new THREE.Scene();scene.background=new THREE.Color('#a9c5b5');scene.fog=new THREE.FogExp2('#a9c5b5',.0018);
-const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,1400);const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;document.body.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight('#e4f0dc','#4c6245',2.2));const sun=new THREE.DirectionalLight('#fff0cb',3.2);sun.position.set(-80,140,70);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-160;sun.shadow.camera.right=160;sun.shadow.camera.top=160;sun.shadow.camera.bottom=-160;scene.add(sun);
-const mat=(c,r=.9)=>new THREE.MeshStandardMaterial({color:c,roughness:r});const groundMat=mat('#718b55'), bark=mat('#6a4930'),leaf=mat('#456b43'),leaf2=mat('#5d8149'),rockmat=mat('#898b7b'),bushmat=mat('#577b46');
-const ground=new THREE.Mesh(new THREE.PlaneGeometry(1100,1100,1,1),groundMat);ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-const world=new THREE.Group();scene.add(world);const trees=[], bushes=[], rocks=[], dropped=[];let seed=47213;function rand(){seed=(seed*1664525+1013904223)>>>0;return seed/4294967296}
-function treeModel(x,z,id){const g=new THREE.Group();g.name=id;g.position.set(x,0,z);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,4.6,7),bark);trunk.position.y=2.3;trunk.castShadow=true;g.add(trunk);for(let i=0;i<3;i++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.0-i*.22,1),i===1?leaf2:leaf);crown.position.set((i-1)*.52,4.6+i*.88,0);crown.scale.set(1.05,1,.95);crown.castShadow=true;g.add(crown)}g.userData={id,type:'tree',hp:3,fallen:false};world.add(g);trees.push(g)}
-function bushModel(x,z,id){const g=new THREE.Group();g.name=id;g.position.set(x,0,z);for(let i=0;i<5;i++){const m=new THREE.Mesh(new THREE.IcosahedronGeometry(.48+rand()*.16,1),i%2?leaf:leaf2);m.position.set((rand()-.5)*.8,.46+rand()*.35,(rand()-.5)*.65);g.add(m)}g.userData={id,type:'bush',hp:1};world.add(g);bushes.push(g)}
-function rockModel(x,z,id){const m=new THREE.Mesh(new THREE.DodecahedronGeometry(.55+rand()*.5,0),rockmat);m.name=id;m.position.set(x,.35,z);m.scale.set(1,.72,.88);m.rotation.set(rand(),rand(),rand());m.castShadow=true;m.userData={id,type:'rock',hp:1};world.add(m);rocks.push(m)}
-for(let i=0;i<1150;i++){let x=(rand()-.5)*930,z=(rand()-.5)*930;if(Math.hypot(x,z)<13)continue;let r=rand();if(r<.61)treeModel(x,z,'tree-'+i);else if(r<.83)bushModel(x,z,'bush-'+i);else rockModel(x,z,'rock-'+i)}
-// Soft meadow color flecks
-for(let i=0;i<360;i++){let x=(rand()-.5)*920,z=(rand()-.5)*920;const tuft=new THREE.Mesh(new THREE.CircleGeometry(.15+rand()*.25,5),mat(rand()>.5?'#859761':'#697f4b'));tuft.rotation.x=-Math.PI/2;tuft.position.set(x,.018,z);scene.add(tuft)}
-let socket=null,myId=null,player=null,yaw=0,pitch=-.24,velocityY=0,onGround=true,locked=false,near=null;const keys={},inventory={Stick:0,Stone:0,Log:0,Fiber:0};let selected=0;const items=['Stone axe','Spear','Torch'];const remote=new Map();const playerMat=(color)=>new THREE.MeshStandardMaterial({color,roughness:.72});
-function avatar(color){const g=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.43,.85,4,8),playerMat(color));body.position.y=1.05;body.castShadow=true;g.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.29,12,10),mat('#d7b69a'));head.position.y=1.86;g.add(head);const pack=new THREE.Mesh(new THREE.BoxGeometry(.52,.56,.25),mat('#665643'));pack.position.set(0,1.03,-.39);g.add(pack);return g}
-function say(t){const el=$('#toast');el.textContent=t;el.classList.add('show');clearTimeout(say.timer);say.timer=setTimeout(()=>el.classList.remove('show'),1700)}
-function drawHotbar(){$('#hotbar').innerHTML=items.map((it,i)=>'<div class="slot '+(selected===i?'active':'')+'"><small>'+(i+1)+'</small><b>'+it+'</b></div>').join('')}
-function enter(){const name=$('#nickname').value.trim()||'Survivor';$('#menu').classList.add('hidden');$('#hud').classList.remove('hidden');player=avatar('#d5a071');player.position.set(0,0,0);scene.add(player);drawHotbar();socket=io({transports:['websocket','polling']});socket.on('connect',()=>{socket.emit('join',{name});$('#online').textContent='WORLD ONLINE'});socket.on('connect_error',()=>{$('#online').textContent='OFFLINE / SOLO';say('Server unavailable — exploring solo')});socket.on('welcome',d=>{myId=d.id;(d.harvested||[]).forEach(harvestVisual);d.players.forEach(p=>{if(p.id!==myId)addRemote(p)})});socket.on('player:joined',addRemote);socket.on('player:moved',p=>{const a=remote.get(p.id);if(a){a.position.set(p.x,0,p.z);a.rotation.y=p.yaw}});socket.on('player:left',id=>{const a=remote.get(id);if(a){scene.remove(a);remote.delete(id)}});socket.on('world:harvested',id=>harvestVisual(id));renderer.domElement.requestPointerLock?.()}
-function addRemote(p){if(!p||p.id===myId||remote.has(p.id))return;const a=avatar(p.color||'#7c9a83');a.position.set(p.x,0,p.z);scene.add(a);remote.set(p.id,a)}
-$('#play').onclick=enter;$('#nickname').addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
-function harvestVisual(id){const obj=world.getObjectByName(id);if(!obj)return;if(obj.userData.type==='tree'){obj.userData.fallen=true;obj.userData.fallAt=performance.now()}else obj.visible=false}
-function spawnLog(x,z){const log=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,1.8,8),bark);log.rotation.z=Math.PI/2;log.position.set(x,.22,z);log.castShadow=true;log.userData={type:'log',born:performance.now()};world.add(log);dropped.push(log)}
-function targetObject(){const origin=camera.position.clone(),dir=new THREE.Vector3();camera.getWorldDirection(dir);const ray=new THREE.Raycaster(origin,dir,0,5.2);const hits=ray.intersectObjects(world.children,true);for(const h of hits){let o=h.object;while(o.parent&&o.parent!==world)o=o.parent;if(o.userData?.type)return o}return null}
-function harvest(obj){const d=obj.userData;if(d.type==='bush'){inventory.Stick+=2+Math.floor(Math.random()*3);inventory.Fiber+=1;world.remove(obj);say('Gathered sticks + fiber');beep(520,.07);socket?.emit('world:harvest',{id:d.id})}else if(d.type==='rock'){inventory.Stone+=1;world.remove(obj);say('Picked up stone');beep(300,.09);socket?.emit('world:harvest',{id:d.id})}else if(d.type==='tree'){if(inventory.Stone<1){say('You need a stone tool to chop this tree');return}d.hp--;say('Chopping tree · '+d.hp+' hits left');beep(150,.08);if(d.hp<=0){d.fallen=true;d.fallAt=performance.now();socket?.emit('world:harvest',{id:d.id})}}else if(d.type==='log'){world.remove(obj);inventory.Log++;say('Collected a log');beep(440,.07)}updateInventory()}
-function beep(freq,duration){try{const c=new AudioContext(),o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.055,c.currentTime);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);o.start();o.stop(c.currentTime+duration)}catch{}}
-function updateInventory(){drawHotbar();const slots=$$('.slot');if(slots[0])slots[0].innerHTML='<small>1 · STONE</small><b>'+inventory.Stone+'</b>';if(slots[1])slots[1].innerHTML='<small>2 · STICKS</small><b>'+inventory.Stick+'</b>';if(slots[2])slots[2].innerHTML='<small>3 · LOGS</small><b>'+inventory.Log+'</b>'}
-function $$(s){return [...document.querySelectorAll(s)]}
-function craftUI(){const rec=[['Stone axe','2 sticks + 3 stone',inventory.Stick>=2&&inventory.Stone>=3],['Spear','3 sticks + 1 stone',inventory.Stick>=3&&inventory.Stone>=1],['Campfire','5 sticks + 4 stone',inventory.Stick>=5&&inventory.Stone>=4]];$('#recipes').innerHTML=rec.map(([n,c,ok])=>'<div class="recipe"><span>'+n+'<br><small style="color:#9ba99b">'+c+'</small></span><button data-recipe="'+n+'" '+(!ok?'disabled style="opacity:.4"':'')+'>CRAFT</button></div>').join('');$('#craft').classList.remove('hidden')}
-$('#recipes').onclick=e=>{const n=e.target.dataset.recipe;if(!n)return;if(n==='Stone axe'&&inventory.Stick>=2&&inventory.Stone>=3){inventory.Stick-=2;inventory.Stone-=3;items[0]='Stone axe ✓'}else if(n==='Spear'&&inventory.Stick>=3&&inventory.Stone>=1){inventory.Stick-=3;inventory.Stone-- ;items[1]='Spear ✓'}else if(n==='Campfire'&&inventory.Stick>=5&&inventory.Stone>=4){inventory.Stick-=5;inventory.Stone-=4;items[2]='Campfire ✓'}else return;say('Crafted '+n);beep(680,.12);updateInventory();craftUI()};
-$('#closeCraft').onclick=()=>$('#craft').classList.add('hidden');
-function drawMap(){const c=$('#mapCanvas'),ctx=c.getContext('2d'),w=c.width,h=c.height;ctx.fillStyle='#74855b';ctx.fillRect(0,0,w,h);for(let i=0;i<520;i++){let x=rand()*w,y=rand()*h;ctx.fillStyle=i%3?'#59754e':'#8c9560';ctx.beginPath();ctx.arc(x,y,2+rand()*9,0,Math.PI*2);ctx.fill()}ctx.strokeStyle='#c2b88a';ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(w*.22,h*.74);ctx.bezierCurveTo(w*.32,h*.58,w*.52,h*.72,w*.8,h*.28);ctx.stroke();ctx.fillStyle='#d5f06a';ctx.beginPath();ctx.arc(w/2+(player?.position.x||0),h/2+(player?.position.z||0),7,0,7);ctx.fill();remote.forEach(a=>{ctx.fillStyle='#e49d76';ctx.beginPath();ctx.arc(w/2+a.position.x,h/2+a.position.z,5,0,7);ctx.fill()});ctx.fillStyle='#e6e9dc';ctx.font='13px monospace';ctx.fillText('N ↑',w-40,25)}
-const mapEl=$('#map');function mapDown(e){if(e.code==='KeyM'){e.preventDefault();mapEl.classList.remove('hidden');drawMap()}}function mapUp(e){if(e.code==='KeyM')mapEl.classList.add('hidden')}
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyM')mapDown(e);if(e.code==='Space'&&onGround&&player){velocityY=8.5;onGround=false}if(e.code==='KeyE'&&near)harvest(near);if(e.code==='KeyH'&&player)$('#craft').classList.toggle('hidden');if(e.code.startsWith('Digit')){selected=Math.max(0,Math.min(2,Number(e.key)-1));drawHotbar()}});addEventListener('keyup',e=>{keys[e.code]=false;if(e.code==='KeyM')mapUp(e)});addEventListener('blur',()=>{mapEl.classList.add('hidden');for(const k in keys)keys[k]=false});addEventListener('mousemove',e=>{if(document.pointerLockElement===renderer.domElement){yaw-=e.movementX*.0022;pitch=Math.max(-.85,Math.min(.2,pitch-e.movementY*.0018))}});renderer.domElement.addEventListener('click',()=>{if(player&&!locked)renderer.domElement.requestPointerLock?.();else if(player){const o=targetObject();if(o){if(o.userData.type==='tree'&&inventory.Stone<1)say('Gather stone first, then craft a tool');else harvest(o)}else say('Nothing in reach')}});document.addEventListener('pointerlockchange',()=>locked=document.pointerLockElement===renderer.domElement);
-addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-const clock=new THREE.Clock();function frame(){requestAnimationFrame(frame);const dt=Math.min(clock.getDelta(),.04),t=performance.now();if(player){const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),move=new THREE.Vector3();if(keys.KeyW)move.add(forward);if(keys.KeyS)move.sub(forward);if(keys.KeyD)move.add(right);if(keys.KeyA)move.sub(right);if(move.lengthSq())move.normalize().multiplyScalar(12*dt);player.position.add(move);player.position.x=THREE.MathUtils.clamp(player.position.x,-495,495);player.position.z=THREE.MathUtils.clamp(player.position.z,-495,495);velocityY-=20*dt;player.position.y+=velocityY*dt;if(player.position.y<=0){player.position.y=0;velocityY=0;onGround=true}player.rotation.y=yaw;
-const targetCam=player.position.clone().add(new THREE.Vector3(Math.sin(yaw)*8,4.2,Math.cos(yaw)*8));camera.position.lerp(targetCam,.14);camera.lookAt(player.position.x,player.position.y+1.4,player.position.z);$('#coords').textContent='X '+String(Math.round(player.position.x)).padStart(3,'0')+'  Z '+String(Math.round(player.position.z)).padStart(3,'0');
-near=targetObject();const prompt=$('#prompt');if(near){const type=near.userData.type;prompt.classList.remove('hidden');prompt.innerHTML='<strong>[E]</strong> '+(type==='bush'?'Gather sticks & fiber':type==='rock'?'Pick up stone':type==='tree'?'Chop tree':'Collect log')}else prompt.classList.add('hidden');
-if(socket?.connected&&t-(frame.lastSend||0)>80){socket.emit('player:move',{x:player.position.x,z:player.position.z,yaw});frame.lastSend=t}
-}
-for(const tr of trees){const d=tr.userData;if(d.fallen){const p=Math.min(1,(t-(d.fallAt||t))/850);tr.rotation.z=-Math.PI/2*p;if(p>=1&&t-(d.fallAt||t)>4500){tr.visible=false;spawnLog(tr.position.x,tr.position.z);delete d.fallen}}}
-for(let i=dropped.length-1;i>=0;i--){const l=dropped[i];if(t-l.userData.born>11000){world.remove(l);dropped.splice(i,1);inventory.Log++;updateInventory();say('Wood processed into your inventory')}}renderer.render(scene,camera)}
-frame();
-</script></body></html>
+  <canvas id="world" aria-label="First person meadow game"></canvas>
+  <div class="vignette"></div>
+  <div class="hud">
+    <div class="brand">
+      <div class="mark">O</div>
+      <div class="brand-copy"><div class="brand-title">Outersec</div><div class="brand-sub">Field notes · 01</div></div>
+    </div>
+    <div class="session"><span class="live-dot"></span><span>Open meadow</span></div>
+    <div class="reticle"><i></i></div>
+    <div class="bottom-left">
+      <div class="location"><div class="eyebrow">A quiet place to roam</div><div class="location-name">The Open Meadow</div></div>
+      <div class="speed"><div class="speed-value" id="speed">0.0</div><div class="speed-label" id="pace">Still</div></div>
+    </div>
+    <div class="controls">
+      <div class="control-row"><span>Move</span><span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span></div>
+      <div class="control-row"><span>Look around</span><span class="keys"><kbd>Mouse</kbd></span></div>
+      <div class="control-row"><span>Jump</span><span class="keys"><kbd>Space</kbd></span></div>
+      <div class="control-row"><span>Crouch</span><span class="keys"><kbd>Ctrl</kbd></span></div>
+      <div class="control-row"><span>Run</span><span class="keys"><kbd>Shift</kbd></span></div>
+    </div>
+    <div class="play-hint" id="hint">Click to capture mouse · Esc to release</div>
+    <div class="toast" id="toast">Mouse captured · Esc to release</div>
+    <div class="shade" id="shade"></div>
+  </div>
+  <script type="module">
+    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
+
+    const canvas = document.getElementById('world');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color('#a9c9c3');
+    scene.fog = new THREE.Fog('#a9c9c3', 260, 760);
+    const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.08, 1000);
+    camera.rotation.order = 'YXZ';
+    scene.add(camera);
+
+    scene.add(new THREE.HemisphereLight('#e5f4f4', '#53694a', 2.0));
+    const sunLight = new THREE.DirectionalLight('#fff0c8', 2.8);
+    sunLight.position.set(-100, 160, 80);
+    scene.add(sunLight);
+    const fillLight = new THREE.DirectionalLight('#c1dcdf', 0.55);
+    fillLight.position.set(80, 75, -100);
+    scene.add(fillLight);
+
+    let seed = 814203;
+    function random() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
+    }
+    function mix(a, b, t) { return a + (b - a) * t; }
+    function smooth(t) { return t * t * (3 - 2 * t); }
+    function hash2(x, z) {
+      const n = Math.sin(x * 127.1 + z * 311.7 + 74.7) * 43758.5453123;
+      return n - Math.floor(n);
+    }
+    function noise2(x, z) {
+      const gx = x / 25, gz = z / 25;
+      const ix = Math.floor(gx), iz = Math.floor(gz);
+      const fx = smooth(gx - ix), fz = smooth(gz - iz);
+      const a = mix(hash2(ix, iz), hash2(ix + 1, iz), fx);
+      const b = mix(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), fx);
+      return mix(a, b, fz);
+    }
+    function terrainHeight(x, z) {
+      return Math.sin(x * 0.0105 + 0.4) * Math.cos(z * 0.013 + 0.8) * 1.45
+        + Math.sin((x + z * 0.62) * 0.025) * 0.48
+        + (noise2(x, z) - 0.5) * 0.62;
+    }
+
+    const skyGeo = new THREE.SphereGeometry(880, 40, 24);
+    const skyPos = skyGeo.attributes.position;
+    const skyColors = [];
+    const skyLow = new THREE.Color('#718d78');
+    const skyHorizon = new THREE.Color('#ecd0a1');
+    const skyMid = new THREE.Color('#aacbc8');
+    const skyTop = new THREE.Color('#6396a2');
+    for (let i = 0; i < skyPos.count; i++) {
+      const h = skyPos.getY(i) / 880;
+      const c = new THREE.Color();
+      if (h < 0.02) c.copy(skyLow).lerp(skyHorizon, smooth(Math.max(0, (h + 0.26) / 0.28)));
+      else if (h < 0.34) c.copy(skyHorizon).lerp(skyMid, smooth(h / 0.34));
+      else c.copy(skyMid).lerp(skyTop, smooth((h - 0.34) / 0.66));
+      skyColors.push(c.r, c.g, c.b);
+    }
+    skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(skyColors, 3));
+    const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false }));
+    sky.frustumCulled = false;
+    scene.add(sky);
+
+    const groundSize = 920;
+    const divisions = 184;
+    const groundGeo = new THREE.PlaneGeometry(groundSize, groundSize, divisions, divisions);
+    groundGeo.rotateX(-Math.PI / 2);
+    const positions = groundGeo.attributes.position;
+    const colors = [];
+    const grassLow = new THREE.Color('#567e5e');
+    const grassMid = new THREE.Color('#78a777');
+    const grassHigh = new THREE.Color('#a0b78a');
+    for (let i = 0; i < positions.count; i++) {
+      const x = positions.getX(i), z = positions.getZ(i);
+      const h = terrainHeight(x, z);
+      positions.setY(i, h);
+      const n = noise2(x + 170, z - 290);
+      const col = new THREE.Color();
+      if (h < -0.75) col.copy(grassLow).lerp(grassMid, smooth((h + 2.4) / 1.65));
+      else if (h < 0.7) col.copy(grassMid).lerp(grassHigh, smooth((h + 0.75) / 1.45));
+      else col.copy(grassHigh).lerp(new THREE.Color('#c0c39a'), smooth((h - 0.7) / 1.6));
+      col.multiplyScalar(0.9 + n * 0.17);
+      colors.push(col.r, col.g, col.b);
+    }
+    groundGeo.attributes.position.needsUpdate = true;
+    groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+    groundGeo.computeVertexNormals();
+    const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1, metalness: 0 }));
+    ground.position.y = 0;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const sunCanvas = document.createElement('canvas');
+    sunCanvas.width = sunCanvas.height = 128;
+    const sunCtx = sunCanvas.getContext('2d');
+    const glow = sunCtx.createRadialGradient(64, 64, 4, 64, 64, 64);
+    glow.addColorStop(0, 'rgba(255,248,218,1)');
+    glow.addColorStop(0.17, 'rgba(255,232,177,.86)');
+    glow.addColorStop(0.48, 'rgba(255,221,157,.24)');
+    glow.addColorStop(1, 'rgba(255,221,157,0)');
+    sunCtx.fillStyle = glow;
+    sunCtx.fillRect(0, 0, 128, 128);
+    const sunTexture = new THREE.CanvasTexture(sunCanvas);
+    sunTexture.colorSpace = THREE.SRGBColorSpace;
+    const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
+    sunSprite.position.set(-180, 118, -330);
+    sunSprite.scale.set(112, 112, 1);
+    scene.add(sunSprite);
+
+    function matrixAt(x, y, z, yaw, sx, sy, sz) {
+      const obj = new THREE.Object3D();
+      obj.position.set(x, y, z);
+      obj.rotation.y = yaw;
+      obj.scale.set(sx, sy, sz);
+      obj.updateMatrix();
+      return obj.matrix;
+    }
+
+    const trunkGeo = new THREE.CylinderGeometry(0.19, 0.33, 4, 7, 1);
+    const trunkMat = new THREE.MeshStandardMaterial({ color: '#806044', roughness: 1 });
+    const pineTrunk = new THREE.InstancedMesh(trunkGeo, trunkMat, 185);
+    const pineA = new THREE.InstancedMesh(new THREE.ConeGeometry(2.15, 3.6, 8), new THREE.MeshStandardMaterial({ color: '#3e7054', roughness: 1 }), 140);
+    const pineB = new THREE.InstancedMesh(new THREE.ConeGeometry(1.75, 3.2, 8), new THREE.MeshStandardMaterial({ color: '#4d805c', roughness: 1 }), 140);
+    const pineC = new THREE.InstancedMesh(new THREE.ConeGeometry(1.34, 2.8, 8), new THREE.MeshStandardMaterial({ color: '#638e63', roughness: 1 }), 140);
+    const oakCanopy = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: '#527f55', roughness: 1 }), 45);
+    const trees = [];
+    for (let i = 0; i < 180; i++) {
+      const angle = random() * Math.PI * 2;
+      const radius = 16 + Math.sqrt(random()) * 424;
+      const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
+      const h = terrainHeight(x, z);
+      const scale = 0.8 + random() * 0.72;
+      const yaw = random() * Math.PI * 2;
+      const broadleaf = i >= 140;
+      const y = h;
+      pineTrunk.setMatrixAt(i, matrixAt(x, y + 2 * scale, z, yaw, scale, scale, scale));
+      if (broadleaf) {
+        const j = i - 140;
+        oakCanopy.setMatrixAt(j, matrixAt(x, y + 5.2 * scale, z, yaw, 2.9 * scale, 2.55 * scale, 2.8 * scale));
+        oakCanopy.setColorAt(j, new THREE.Color().setHSL(0.27 + random() * 0.045, 0.27 + random() * 0.12, 0.31 + random() * 0.09));
+      } else {
+        const j = i;
+        pineA.setMatrixAt(j, matrixAt(x, y + 4.05 * scale, z, yaw, scale, scale, scale));
+        pineB.setMatrixAt(j, matrixAt(x, y + 5.42 * scale, z, yaw, scale * 0.82, scale * 0.9, scale * 0.82));
+        pineC.setMatrixAt(j, matrixAt(x, y + 6.65 * scale, z, yaw, scale * 0.63, scale * 0.82, scale * 0.63));
+        pineA.setColorAt(j, new THREE.Color().setHSL(0.34 + random() * 0.045, 0.28 + random() * 0.16, 0.29 + random() * 0.08));
+        pineB.setColorAt(j, new THREE.Color().setHSL(0.34 + random() * 0.045, 0.28 + random() * 0.16, 0.32 + random() * 0.08));
+        pineC.setColorAt(j, new THREE.Color().setHSL(0.34 + random() * 0.045, 0.28 + random() * 0.16, 0.35 + random() * 0.08));
+      }
+      trees.push({ x: x, z: z, h: h });
+    }
+    pineTrunk.count = 180;
+    pineA.count = pineB.count = pineC.count = 140;
+    oakCanopy.count = 40;
+    scene.add(pineTrunk, pineA, pineB, pineC, oakCanopy);
+
+    const rockMesh = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), new THREE.MeshStandardMaterial({ color: '#8a8e7c', roughness: 1 }), 108);
+    for (let i = 0; i < 108; i++) {
+      const angle = random() * Math.PI * 2, radius = 12 + Math.sqrt(random()) * 425;
+      const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius, h = terrainHeight(x, z);
+      const s = 0.35 + random() * 1.05;
+      rockMesh.setMatrixAt(i, matrixAt(x, h + s * 0.36, z, random() * Math.PI, s * 1.25, s * 0.72, s));
+      rockMesh.setColorAt(i, new THREE.Color().setHSL(0.19 + random() * 0.06, 0.07 + random() * 0.09, 0.42 + random() * 0.2));
+    }
+    scene.add(rockMesh);
+
+    const bushMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 1), new THREE.MeshStandardMaterial({ color: '#54794d', roughness: 1 }), 170);
+    for (let i = 0; i < 170; i++) {
+      const angle = random() * Math.PI * 2, radius = 8 + Math.sqrt(random()) * 425;
+      const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius, h = terrainHeight(x, z);
+      const s = 0.45 + random() * 0.58;
+      bushMesh.setMatrixAt(i, matrixAt(x, h + s * 0.55, z, random() * 6.28, s * 1.25, s * 0.76, s));
+      bushMesh.setColorAt(i, new THREE.Color().setHSL(0.28 + random() * 0.06, 0.3 + random() * 0.17, 0.29 + random() * 0.1));
+    }
+    scene.add(bushMesh);
+
+    const flowerMesh = new THREE.InstancedMesh(new THREE.ConeGeometry(0.06, 0.22, 5), new THREE.MeshStandardMaterial({ color: '#e8d39a', roughness: 1 }), 220);
+    for (let i = 0; i < 220; i++) {
+      const angle = random() * Math.PI * 2, radius = 6 + Math.sqrt(random()) * 420;
+      const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius, h = terrainHeight(x, z);
+      const s = 0.7 + random() * 1.7;
+      flowerMesh.setMatrixAt(i, matrixAt(x, h + 0.1, z, random() * 6.28, s, s, s));
+      flowerMesh.setColorAt(i, new THREE.Color().setHSL(0.11 + random() * 0.12, 0.34 + random() * 0.45, 0.62 + random() * 0.17));
+    }
+    scene.add(flowerMesh);
+
+    const cloudGeo = new THREE.SphereGeometry(1, 9, 7);
+    const cloudMesh = new THREE.InstancedMesh(cloudGeo, new THREE.MeshBasicMaterial({ color: '#fff8e9', transparent: true, opacity: 0.77, depthWrite: false }), 84);
+    const cloudGroups = [];
+    let cloudIndex = 0;
+    for (let c = 0; c < 12; c++) {
+      const cloud = { x: (random() - 0.5) * 800, z: (random() - 0.5) * 800, y: 58 + random() * 36, speed: 0.8 + random() * 1.6, puffs: [] };
+      const count = 5 + Math.floor(random() * 3);
+      for (let p = 0; p < count; p++) {
+        const ox = (random() - 0.5) * 24, oy = (random() - 0.5) * 3, oz = (random() - 0.5) * 11;
+        const size = 5 + random() * 7;
+        cloud.puffs.push({ x: ox, y: oy, z: oz, s: size, index: cloudIndex });
+        cloudMesh.setMatrixAt(cloudIndex, matrixAt(cloud.x + ox, cloud.y + oy, cloud.z + oz, 0, size * 1.4, size * 0.65, size));
+        cloudIndex++;
+      }
+      cloudGroups.push(cloud);
+    }
+    cloudMesh.count = cloudIndex;
+    scene.add(cloudMesh);
+
+    const player = { x: 0, z: 0, vx: 0, vz: 0, jump: 0, jumpVelocity: 0, grounded: true, yaw: 0, pitch: -0.035, eye: 1.64, phase: 0 };
+    const keys = new Set();
+    let locked = false;
+    const hint = document.getElementById('hint');
+    const toast = document.getElementById('toast');
+    const shade = document.getElementById('shade');
+    let toastTimer = 0;
+
+    function tryLock() {
+      if (!locked && canvas.requestPointerLock) canvas.requestPointerLock();
+    }
+    document.addEventListener('click', tryLock);
+    document.addEventListener('pointerlockchange', function() {
+      locked = document.pointerLockElement === canvas;
+      hint.classList.toggle('hidden', locked);
+      shade.classList.toggle('on', !locked && document.hasFocus());
+      if (locked) {
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(function() { toast.classList.remove('show'); }, 1900);
+      } else {
+        toast.classList.remove('show');
+      }
+    });
+    document.addEventListener('mousemove', function(event) {
+      if (!locked) return;
+      player.yaw -= event.movementX * 0.00215;
+      player.pitch -= event.movementY * 0.00185;
+      player.pitch = Math.max(-1.28, Math.min(1.28, player.pitch));
+    });
+    document.addEventListener('keydown', function(event) {
+      const code = event.code;
+      if (code === 'Space') {
+        event.preventDefault();
+        if (!keys.has(code) && player.grounded) {
+          player.jumpVelocity = 7.8;
+          player.grounded = false;
+        }
+      }
+      keys.add(code);
+    });
+    document.addEventListener('keyup', function(event) { keys.delete(event.code); });
+    window.addEventListener('blur', function() { keys.clear(); });
+
+    let last = performance.now();
+    let cloudTime = 0;
+    let uiTime = 0;
+    const speedLabel = document.getElementById('speed');
+    const paceLabel = document.getElementById('pace');
+
+    function frame(now) {
+      requestAnimationFrame(frame);
+      const dt = Math.min((now - last) / 1000, 0.04);
+      last = now;
+      const crouching = keys.has('ControlLeft') || keys.has('ControlRight');
+      const movingForward = keys.has('KeyW') ? 1 : 0;
+      const movingBack = keys.has('KeyA') ? 1 : 0;
+      const movingLeft = keys.has('KeyS') ? 1 : 0;
+      const movingRight = keys.has('KeyD') ? 1 : 0;
+      let forward = movingForward - movingBack;
+      let sideways = movingRight - movingLeft;
+      const inputLength = Math.hypot(forward, sideways);
+      if (inputLength > 1) { forward /= inputLength; sideways /= inputLength; }
+      const running = (keys.has('ShiftLeft') || keys.has('ShiftRight')) && inputLength > 0 && !crouching;
+      const pace = crouching ? 2.65 : (running ? 10.1 : 5.65);
+      const fwdX = -Math.sin(player.yaw), fwdZ = -Math.cos(player.yaw);
+      const rightX = Math.cos(player.yaw), rightZ = -Math.sin(player.yaw);
+      const targetX = (fwdX * forward + rightX * sideways) * pace;
+      const targetZ = (fwdZ * forward + rightZ * sideways) * pace;
+      const blend = 1 - Math.exp(-dt * (inputLength ? 11 : 8));
+      player.vx = mix(player.vx, targetX, blend);
+      player.vz = mix(player.vz, targetZ, blend);
+      player.x = Math.max(-445, Math.min(445, player.x + player.vx * dt));
+      player.z = Math.max(-445, Math.min(445, player.z + player.vz * dt));
+
+      if (!player.grounded) {
+        player.jumpVelocity -= 20 * dt;
+        player.jump += player.jumpVelocity * dt;
+        if (player.jump <= 0) { player.jump = 0; player.jumpVelocity = 0; player.grounded = true; }
+      }
+      const horizontalSpeed = Math.hypot(player.vx, player.vz);
+      const moving = horizontalSpeed > 0.22;
+      const targetEye = crouching ? 1.04 : 1.64;
+      player.eye = mix(player.eye, targetEye, 1 - Math.exp(-dt * 10));
+      if (moving) player.phase += dt * (running ? 13 : 9);
+      const bobStrength = moving ? (running ? 0.075 : 0.045) : 0;
+      const bobY = Math.sin(player.phase * 2) * bobStrength;
+      const bobX = Math.cos(player.phase) * bobStrength * 0.38;
+      const groundY = terrainHeight(player.x, player.z);
+      camera.position.set(player.x + bobX, groundY + player.eye + player.jump + bobY, player.z);
+      camera.rotation.y = player.yaw;
+      camera.rotation.x = player.pitch;
+      camera.rotation.z = mix(camera.rotation.z, Math.sin(player.phase) * bobStrength * 0.10 + sideways * -0.018, 1 - Math.exp(-dt * 8));
+      const targetFov = running ? 82 : (crouching ? 68 : 72);
+      camera.fov = mix(camera.fov, targetFov, 1 - Math.exp(-dt * 4.8));
+      camera.updateProjectionMatrix();
+
+      cloudTime += dt;
+      if (cloudTime > 0.18) {
+        const step = cloudTime;
+        cloudTime = 0;
+        for (const cloud of cloudGroups) {
+          cloud.x += cloud.speed * step;
+          if (cloud.x > 455) cloud.x = -455;
+          for (const puff of cloud.puffs) {
+            cloudMesh.setMatrixAt(puff.index, matrixAt(cloud.x + puff.x, cloud.y + puff.y, cloud.z + puff.z, 0, puff.s * 1.4, puff.s * 0.65, puff.s));
+          }
+        }
+        cloudMesh.instanceMatrix.needsUpdate = true;
+      }
+      uiTime += dt;
+      if (uiTime > 0.1) {
+        uiTime = 0;
+        speedLabel.textContent = horizontalSpeed.toFixed(1);
+        paceLabel.textContent = !moving ? 'Still' : (crouching ? 'Crouching' : (running ? 'Running' : 'Walking'));
+      }
+      renderer.render(scene, camera);
+    }
+    requestAnimationFrame(frame);
+
+    window.addEventListener('resize', function() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+    });
+  </script>
+</body>
+</html>
