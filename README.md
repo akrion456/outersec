@@ -10,7 +10,7 @@ Requires Node.js 20 or newer.
 npm start
 \`\`\`
 
-Open http://localhost:3000 in a desktop browser with WebGL enabled. Three.js is loaded from jsDelivr when the page opens.
+Open http://localhost:3000 in a desktop browser with WebGL enabled. Three.js is loaded from jsDelivr when the page opens. The sky uses the included 2:1 equirectangular panorama at `public/assets/open-meadow-sky.jpg`; its clouds and sun are part of the image.
 
 ## Controls
 

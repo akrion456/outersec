@@ -104,15 +104,25 @@
     renderer.toneMappingExposure = 1.08;
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color('#a9c9c3');
-    scene.fog = new THREE.Fog('#a9c9c3', 260, 760);
+    scene.background = new THREE.Color('#b5c3cc');
+    scene.fog = new THREE.Fog('#b5c3cc', 260, 760);
+    const skyTexture = new THREE.TextureLoader().load('/assets/open-meadow-sky.jpg',
+      function(texture) { scene.background = texture; },
+      undefined,
+      function() { console.error('Could not load the sky panorama.'); }
+    );
+    skyTexture.mapping = THREE.EquirectangularReflectionMapping;
+    skyTexture.colorSpace = THREE.SRGBColorSpace;
+    skyTexture.generateMipmaps = true;
+    skyTexture.minFilter = THREE.LinearMipmapLinearFilter;
+    skyTexture.magFilter = THREE.LinearFilter;
     const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.08, 1000);
     camera.rotation.order = 'YXZ';
     scene.add(camera);
 
     scene.add(new THREE.HemisphereLight('#e5f4f4', '#53694a', 2.0));
     const sunLight = new THREE.DirectionalLight('#fff0c8', 2.8);
-    sunLight.position.set(-100, 160, 80);
+    sunLight.position.set(200, 175, 145);
     scene.add(sunLight);
     const fillLight = new THREE.DirectionalLight('#c1dcdf', 0.55);
     fillLight.position.set(80, 75, -100);
@@ -143,26 +153,6 @@
         + (noise2(x, z) - 0.5) * 0.62;
     }
 
-    const skyGeo = new THREE.SphereGeometry(880, 40, 24);
-    const skyPos = skyGeo.attributes.position;
-    const skyColors = [];
-    const skyLow = new THREE.Color('#718d78');
-    const skyHorizon = new THREE.Color('#ecd0a1');
-    const skyMid = new THREE.Color('#aacbc8');
-    const skyTop = new THREE.Color('#6396a2');
-    for (let i = 0; i < skyPos.count; i++) {
-      const h = skyPos.getY(i) / 880;
-      const c = new THREE.Color();
-      if (h < 0.02) c.copy(skyLow).lerp(skyHorizon, smooth(Math.max(0, (h + 0.26) / 0.28)));
-      else if (h < 0.34) c.copy(skyHorizon).lerp(skyMid, smooth(h / 0.34));
-      else c.copy(skyMid).lerp(skyTop, smooth((h - 0.34) / 0.66));
-      skyColors.push(c.r, c.g, c.b);
-    }
-    skyGeo.setAttribute('color', new THREE.Float32BufferAttribute(skyColors, 3));
-    const sky = new THREE.Mesh(skyGeo, new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false }));
-    sky.frustumCulled = false;
-    scene.add(sky);
-
     const groundSize = 920;
     const divisions = 184;
     const groundGeo = new THREE.PlaneGeometry(groundSize, groundSize, divisions, divisions);
@@ -191,23 +181,6 @@
     ground.position.y = 0;
     ground.receiveShadow = true;
     scene.add(ground);
-
-    const sunCanvas = document.createElement('canvas');
-    sunCanvas.width = sunCanvas.height = 128;
-    const sunCtx = sunCanvas.getContext('2d');
-    const glow = sunCtx.createRadialGradient(64, 64, 4, 64, 64, 64);
-    glow.addColorStop(0, 'rgba(255,248,218,1)');
-    glow.addColorStop(0.17, 'rgba(255,232,177,.86)');
-    glow.addColorStop(0.48, 'rgba(255,221,157,.24)');
-    glow.addColorStop(1, 'rgba(255,221,157,0)');
-    sunCtx.fillStyle = glow;
-    sunCtx.fillRect(0, 0, 128, 128);
-    const sunTexture = new THREE.CanvasTexture(sunCanvas);
-    sunTexture.colorSpace = THREE.SRGBColorSpace;
-    const sunSprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: sunTexture, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending }));
-    sunSprite.position.set(-180, 118, -330);
-    sunSprite.scale.set(112, 112, 1);
-    scene.add(sunSprite);
 
     function matrixAt(x, y, z, yaw, sx, sy, sz) {
       const obj = new THREE.Object3D();
@@ -286,26 +259,7 @@
     }
     scene.add(flowerMesh);
 
-    const cloudGeo = new THREE.SphereGeometry(1, 9, 7);
-    const cloudMesh = new THREE.InstancedMesh(cloudGeo, new THREE.MeshBasicMaterial({ color: '#fff8e9', transparent: true, opacity: 0.77, depthWrite: false }), 84);
-    const cloudGroups = [];
-    let cloudIndex = 0;
-    for (let c = 0; c < 12; c++) {
-      const cloud = { x: (random() - 0.5) * 800, z: (random() - 0.5) * 800, y: 58 + random() * 36, speed: 0.8 + random() * 1.6, puffs: [] };
-      const count = 5 + Math.floor(random() * 3);
-      for (let p = 0; p < count; p++) {
-        const ox = (random() - 0.5) * 24, oy = (random() - 0.5) * 3, oz = (random() - 0.5) * 11;
-        const size = 5 + random() * 7;
-        cloud.puffs.push({ x: ox, y: oy, z: oz, s: size, index: cloudIndex });
-        cloudMesh.setMatrixAt(cloudIndex, matrixAt(cloud.x + ox, cloud.y + oy, cloud.z + oz, 0, size * 1.4, size * 0.65, size));
-        cloudIndex++;
-      }
-      cloudGroups.push(cloud);
-    }
-    cloudMesh.count = cloudIndex;
-    scene.add(cloudMesh);
-
-    const player = { x: 0, z: 0, vx: 0, vz: 0, jump: 0, jumpVelocity: 0, grounded: true, yaw: 0, pitch: -0.035, eye: 1.64, phase: 0 };
+    const player = { x: 0, z: 0, vx: 0, vz: 0, jump: 0, jumpVelocity: 0, grounded: true, yaw: -Math.PI / 2, pitch: -0.035, eye: 1.64, phase: 0 };
     const keys = new Set();
     let locked = false;
     const hint = document.getElementById('hint');
@@ -350,7 +304,6 @@
     window.addEventListener('blur', function() { keys.clear(); });
 
     let last = performance.now();
-    let cloudTime = 0;
     let uiTime = 0;
     const speedLabel = document.getElementById('speed');
     const paceLabel = document.getElementById('pace');
@@ -402,19 +355,6 @@
       camera.fov = mix(camera.fov, targetFov, 1 - Math.exp(-dt * 4.8));
       camera.updateProjectionMatrix();
 
-      cloudTime += dt;
-      if (cloudTime > 0.18) {
-        const step = cloudTime;
-        cloudTime = 0;
-        for (const cloud of cloudGroups) {
-          cloud.x += cloud.speed * step;
-          if (cloud.x > 455) cloud.x = -455;
-          for (const puff of cloud.puffs) {
-            cloudMesh.setMatrixAt(puff.index, matrixAt(cloud.x + puff.x, cloud.y + puff.y, cloud.z + puff.z, 0, puff.s * 1.4, puff.s * 0.65, puff.s));
-          }
-        }
-        cloudMesh.instanceMatrix.needsUpdate = true;
-      }
       uiTime += dt;
       if (uiTime > 0.1) {
         uiTime = 0;
