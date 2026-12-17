@@ -10,7 +10,7 @@ Requires Node.js 20 or newer.
 npm start
 \`\`\`
 
-Open http://localhost:3000 in a desktop browser with WebGL enabled. Three.js is loaded from jsDelivr when the page opens. The sky uses the included 2:1 equirectangular panorama at `public/assets/open-meadow-sky.jpg`; its clouds and sun are part of the image. Terrain is height-mapped into rounded hills and occasional high mountain forms, with a tiled hand-painted texture. Custom tree, fern, and rock GLBs are normalized to gameplay scale before placement.
+Open http://localhost:3000 in a desktop browser with WebGL enabled. Three.js is loaded from jsDelivr when the page opens. The sky uses the included 2:1 equirectangular panorama at `public/assets/open-meadow-sky.jpg`; its clouds and sun are part of the image. Terrain uses rolling hills with blended meadow, forest, dry-grass, and rock biomes. Custom GLBs are instanced after automatic size normalization; circles around trees, ferns, and stones block the player.
 
 ## Controls
 

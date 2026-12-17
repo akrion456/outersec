@@ -156,27 +156,71 @@
       const b = mix(hash2(ix, iz + 1), hash2(ix + 1, iz + 1), fx);
       return mix(a, b, fz);
     }
-    const mountainForms = [
-      { x: -285, z: -260, rx: 86, rz: 70, height: 46, roughness: 6 },
-      { x: 265, z: -315, rx: 92, rz: 74, height: 38, roughness: 5 },
-      { x: -360, z: 125, rx: 82, rz: 106, height: 53, roughness: 8 },
-      { x: 350, z: 85, rx: 100, rz: 78, height: 48, roughness: 7 },
-      { x: 95, z: 350, rx: 105, rz: 87, height: 42, roughness: 6 },
-      { x: -90, z: -405, rx: 68, rz: 64, height: 34, roughness: 4 }
+    function valueNoise(x, z, cellSize, salt) {
+      const gx = x / cellSize, gz = z / cellSize;
+      const ix = Math.floor(gx), iz = Math.floor(gz);
+      const fx = smooth(gx - ix), fz = smooth(gz - iz);
+      const a = mix(hash2(ix + salt, iz - salt), hash2(ix + 1 + salt, iz - salt), fx);
+      const b = mix(hash2(ix + salt, iz + 1 - salt), hash2(ix + 1 + salt, iz + 1 - salt), fx);
+      return mix(a, b, fz);
+    }
+
+    const forestAreas = [
+      { x: -205, z: -175, radius: 138 },
+      { x: 175, z: -205, radius: 150 },
+      { x: -230, z: 175, radius: 142 },
+      { x: 220, z: 185, radius: 150 },
+      { x: 5, z: 342, radius: 128 },
+      { x: -355, z: -292, radius: 100 },
+      { x: 360, z: -50, radius: 106 }
     ];
+    const dryMeadows = [
+      { x: -45, z: -65, radius: 110 },
+      { x: 88, z: 55, radius: 94 },
+      { x: -45, z: 182, radius: 84 }
+    ];
+    const rollingHills = [
+      { x: -320, z: 80, rx: 120, rz: 150, height: 5.2 },
+      { x: 285, z: -265, rx: 148, rz: 125, height: 4.8 },
+      { x: 310, z: 270, rx: 148, rz: 126, height: 5.8 },
+      { x: -90, z: -352, rx: 160, rz: 94, height: 4.2 },
+      { x: -360, z: -315, rx: 88, rz: 94, height: 3.6 },
+      { x: 60, z: 340, rx: 135, rz: 120, height: 4.4 }
+    ];
+
+    function softAreaMask(x, z, areas, innerRatio) {
+      let mask = 0;
+      for (const area of areas) {
+        const dx = (x - area.x) / area.radius;
+        const dz = (z - area.z) / area.radius;
+        const distance = Math.sqrt(dx * dx + dz * dz);
+        const t = Math.max(0, Math.min(1, (1 - distance) / (1 - innerRatio)));
+        mask = Math.max(mask, smooth(t));
+      }
+      return mask;
+    }
+
+    function forestCoverage(x, z) {
+      const area = softAreaMask(x, z, forestAreas, 0.23);
+      const patchNoise = 0.72 + valueNoise(x + 115, z - 260, 46, 11) * 0.28;
+      const clearing = Math.max(0, 1 - smooth(Math.max(0, (Math.hypot(x, z) - 48) / 28)));
+      return area * patchNoise * clearing;
+    }
+
     function terrainHeight(x, z) {
-      let height = Math.sin(x * 0.0105 + 0.4) * Math.cos(z * 0.013 + 0.8) * 1.45
-        + Math.sin((x + z * 0.62) * 0.025) * 0.48
-        + (noise2(x, z) - 0.5) * 0.62;
-      for (const mountain of mountainForms) {
-        const dx = (x - mountain.x) / mountain.rx;
-        const dz = (z - mountain.z) / mountain.rz;
+      let height = (valueNoise(x + 215, z - 45, 205, 2) - 0.5) * 7.2
+        + (valueNoise(x - 80, z + 195, 96, 7) - 0.5) * 3.0
+        + (valueNoise(x + 38, z - 122, 42, 17) - 0.5) * 1.0
+        + Math.sin(x * 0.0105 + 0.4) * Math.cos(z * 0.013 + 0.8) * 1.15;
+      for (const hill of rollingHills) {
+        const dx = (x - hill.x) / hill.rx;
+        const dz = (z - hill.z) / hill.rz;
         const distance = Math.sqrt(dx * dx + dz * dz);
         if (distance < 1) {
-          const t = 1 - distance;
-          const form = t * t * (3 - 2 * t);
-          const rockyVariation = (noise2(x + mountain.x * 0.7, z - mountain.z * 0.6) - 0.5) * mountain.roughness;
-          height += form * (mountain.height + rockyVariation);
+          const t = Math.max(0, Math.min(1, (1 - distance) / 0.82));
+          const form = smooth(t);
+          const irregularity = (valueNoise(x + hill.x, z - hill.z, 42, 23) - 0.5) * 1.15;
+          height += form * (hill.height + irregularity);
         }
       }
       return height;
@@ -196,49 +240,50 @@
       return mix(a, b, fy);
     }
 
-    function makePaintedTerrainTexture() {
+    function makePaintedTerrainTexture(palette, salt) {
       const canvas = document.createElement('canvas');
-      canvas.width = canvas.height = 512;
+      canvas.width = canvas.height = 256;
       const context = canvas.getContext('2d');
       const image = context.createImageData(canvas.width, canvas.height);
-      const palette = [
-        [53, 78, 48], [76, 101, 55], [108, 126, 67], [139, 137, 83], [113, 91, 64]
-      ];
       for (let y = 0; y < canvas.height; y++) {
         for (let x = 0; x < canvas.width; x++) {
           const u = x / canvas.width, v = y / canvas.height;
-          const broad = tileNoise(u, v, 7, 13);
-          const middle = tileNoise(u, v, 31, 29);
-          const fine = tileNoise(u, v, 137, 47);
-          const tone = Math.max(0, Math.min(1, broad * 0.56 + middle * 0.32 + fine * 0.12));
+          const broad = tileNoise(u, v, 7, salt);
+          const middle = tileNoise(u, v, 29, salt + 17);
+          const fine = tileNoise(u, v, 113, salt + 39);
+          const tone = Math.max(0, Math.min(1, broad * 0.57 + middle * 0.32 + fine * 0.11));
           const ramp = tone * (palette.length - 1);
           const index = Math.min(palette.length - 2, Math.floor(ramp));
           const blend = smooth(ramp - index);
-          let r = mix(palette[index][0], palette[index + 1][0], blend);
-          let g = mix(palette[index][1], palette[index + 1][1], blend);
-          let b = mix(palette[index][2], palette[index + 1][2], blend);
-          const brush = (tileNoise(u, v, 15, 61) - 0.5) * 15 + (fine - 0.5) * 9;
-          const i = (y * canvas.width + x) * 4;
-          image.data[i] = Math.max(0, Math.min(255, r + brush));
-          image.data[i + 1] = Math.max(0, Math.min(255, g + brush));
-          image.data[i + 2] = Math.max(0, Math.min(255, b + brush * 0.65));
-          image.data[i + 3] = 255;
+          const brush = (tileNoise(u, v, 13, salt + 53) - 0.5) * 14 + (fine - 0.5) * 8;
+          const pixel = (y * canvas.width + x) * 4;
+          for (let channel = 0; channel < 3; channel++) {
+            const color = mix(palette[index][channel], palette[index + 1][channel], blend) + brush;
+            image.data[pixel + channel] = Math.max(0, Math.min(255, color));
+          }
+          image.data[pixel + 3] = 255;
         }
       }
       context.putImageData(image, 0, 0);
       const texture = new THREE.CanvasTexture(canvas);
       texture.colorSpace = THREE.SRGBColorSpace;
       texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
-      texture.repeat.set(68, 68);
-      texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
       texture.generateMipmaps = true;
       texture.minFilter = THREE.LinearMipmapLinearFilter;
       texture.magFilter = THREE.LinearFilter;
+      texture.anisotropy = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
       return texture;
     }
 
+    const terrainTextures = {
+      meadow: makePaintedTerrainTexture([[49, 76, 43], [76, 106, 52], [128, 138, 79], [100, 91, 56]], 19),
+      forest: makePaintedTerrainTexture([[31, 57, 39], [48, 82, 45], [83, 111, 58], [105, 94, 58]], 47),
+      rock: makePaintedTerrainTexture([[76, 79, 74], [111, 113, 104], [151, 145, 130], [103, 93, 79]], 73),
+      dry: makePaintedTerrainTexture([[103, 91, 54], [139, 122, 66], [176, 153, 89], [128, 104, 67]], 101)
+    };
+
     const groundSize = 920;
-    const divisions = 224;
+    const divisions = 256;
     const groundGeo = new THREE.PlaneGeometry(groundSize, groundSize, divisions, divisions);
     groundGeo.rotateX(-Math.PI / 2);
     const positions = groundGeo.attributes.position;
@@ -249,83 +294,127 @@
     positions.needsUpdate = true;
     groundGeo.computeVertexNormals();
 
-    const colors = [];
+    const vertexColors = [];
+    const biomeWeights = [];
     const normals = groundGeo.attributes.normal;
-    const grassLow = new THREE.Color('#d0ddb8');
-    const grassHigh = new THREE.Color('#f0e2b9');
-    const rockColor = new THREE.Color('#9c9b91');
+    const white = new THREE.Color('#ffffff');
+    const stoneTint = new THREE.Color('#b6b4aa');
     for (let i = 0; i < positions.count; i++) {
       const x = positions.getX(i), z = positions.getZ(i), h = positions.getY(i);
-      const elevation = smooth(Math.max(0, Math.min(1, (h - 12) / 32)));
-      const steepness = smooth(Math.max(0, Math.min(1, (0.91 - normals.getY(i)) / 0.38)));
-      const meadow = grassLow.clone().lerp(grassHigh, noise2(x + 170, z - 290) * 0.5);
-      const rockBlend = Math.max(elevation * 0.92, steepness * 0.78);
-      meadow.lerp(rockColor, Math.min(0.9, rockBlend));
-      colors.push(meadow.r, meadow.g, meadow.b);
+      const slope = 1 - normals.getY(i);
+      const forest = forestCoverage(x, z);
+      const elevationRock = smooth(Math.max(0, Math.min(1, (h - 5.5) / 8.5)));
+      const steepRock = smooth(Math.max(0, Math.min(1, (slope - 0.055) / 0.19)));
+      const rock = Math.max(elevationRock * 0.76, steepRock * 0.68);
+      const dryRegion = softAreaMask(x, z, dryMeadows, 0.18);
+      const dryPatch = dryRegion * (0.32 + valueNoise(x + 94, z + 21, 64, 31) * 0.55);
+      const forestWeight = forest * (1 - rock * 0.82);
+      const rockWeight = rock;
+      const dryWeight = dryPatch * (1 - forestWeight) * (1 - rockWeight);
+      const meadowWeight = Math.max(0, 1 - forestWeight - rockWeight - dryWeight);
+      const total = meadowWeight + forestWeight + rockWeight + dryWeight || 1;
+      biomeWeights.push(meadowWeight / total, forestWeight / total, rockWeight / total, dryWeight / total);
+      const tint = white.clone().lerp(stoneTint, rockWeight * 0.48);
+      vertexColors.push(tint.r, tint.g, tint.b);
     }
-    groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
-    const ground = new THREE.Mesh(groundGeo, new THREE.MeshStandardMaterial({
-      map: makePaintedTerrainTexture(),
-      vertexColors: true,
-      roughness: 0.96,
-      metalness: 0
-    }));
+    groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(vertexColors, 3));
+    groundGeo.setAttribute('biomeWeights', new THREE.Float32BufferAttribute(biomeWeights, 4));
+
+    const terrainMaterial = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.97, metalness: 0 });
+    terrainMaterial.onBeforeCompile = function(shader) {
+      shader.uniforms.uMeadowTexture = { value: terrainTextures.meadow };
+      shader.uniforms.uForestTexture = { value: terrainTextures.forest };
+      shader.uniforms.uRockTexture = { value: terrainTextures.rock };
+      shader.uniforms.uDryTexture = { value: terrainTextures.dry };
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <common>',
+        '#include <common>\nattribute vec4 biomeWeights;\nvarying vec4 vBiomeWeights;\nvarying vec3 vTerrainPosition;'
+      );
+      shader.vertexShader = shader.vertexShader.replace(
+        '#include <begin_vertex>',
+        '#include <begin_vertex>\nvBiomeWeights = biomeWeights;\nvTerrainPosition = position;'
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <common>',
+        '#include <common>\nuniform sampler2D uMeadowTexture;\nuniform sampler2D uForestTexture;\nuniform sampler2D uRockTexture;\nuniform sampler2D uDryTexture;\nvarying vec4 vBiomeWeights;\nvarying vec3 vTerrainPosition;'
+      );
+      shader.fragmentShader = shader.fragmentShader.replace(
+        '#include <map_fragment>',
+        'vec2 terrainUv = vTerrainPosition.xz * 0.052;\n' +
+        'vec3 meadowColor = texture2D(uMeadowTexture, terrainUv).rgb;\n' +
+        'vec3 forestColor = texture2D(uForestTexture, terrainUv).rgb;\n' +
+        'vec3 rockColor = texture2D(uRockTexture, terrainUv).rgb;\n' +
+        'vec3 dryColor = texture2D(uDryTexture, terrainUv).rgb;\n' +
+        'vec3 blendedGround = meadowColor * vBiomeWeights.x + forestColor * vBiomeWeights.y + rockColor * vBiomeWeights.z + dryColor * vBiomeWeights.w;\n' +
+        'diffuseColor.rgb *= blendedGround;'
+      );
+    };
+    terrainMaterial.customProgramCacheKey = function() { return 'outersec-painted-biomes-v2'; };
+    const ground = new THREE.Mesh(groundGeo, terrainMaterial);
     ground.receiveShadow = true;
     scene.add(ground);
 
     const gltfLoader = new GLTFLoader();
     const assetRoot = '/assets/models/';
+    const collisionCellSize = 14;
+    const collisionGrid = new Map();
+    const collisionObjects = [];
+    const playerRadius = 0.38;
 
-    function normalizeModel(root) {
+    function createPrefab(root, capacity) {
       root.updateMatrixWorld(true);
       const bounds = new THREE.Box3().setFromObject(root);
       const size = bounds.getSize(new THREE.Vector3());
       if (size.y < 0.0001) throw new Error('Model has no usable height.');
       const center = bounds.getCenter(new THREE.Vector3());
-      root.scale.multiplyScalar(1 / size.y);
-      root.updateMatrixWorld(true);
-      const normalizedBounds = new THREE.Box3().setFromObject(root);
-      const normalizedCenter = normalizedBounds.getCenter(new THREE.Vector3());
-      root.position.x -= normalizedCenter.x;
-      root.position.y -= normalizedBounds.min.y;
-      root.position.z -= normalizedCenter.z;
-      root.updateMatrixWorld(true);
+      const parts = [];
       root.traverse(function(object) {
-        if (object.isMesh) {
-          object.castShadow = false;
-          object.receiveShadow = true;
-          object.frustumCulled = true;
-        }
+        if (!object.isMesh || !object.geometry || !object.visible) return;
+        const geometry = object.geometry.clone();
+        geometry.applyMatrix4(object.matrixWorld);
+        geometry.scale(1 / size.y, 1 / size.y, 1 / size.y);
+        geometry.translate(-center.x / size.y, -bounds.min.y / size.y, -center.z / size.y);
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+        parts.push({ geometry: geometry, material: object.material });
       });
-      return root;
+      if (!parts.length) throw new Error('Model contains no visible mesh.');
+      const batches = parts.map(function(part) {
+        const mesh = new THREE.InstancedMesh(part.geometry, part.material, capacity);
+        mesh.count = 0;
+        mesh.frustumCulled = false;
+        mesh.castShadow = false;
+        mesh.receiveShadow = true;
+        scene.add(mesh);
+        return mesh;
+      });
+      return {
+        batches: batches,
+        count: 0,
+        capacity: capacity,
+        footprint: Math.max(size.x, size.z) / (2 * size.y)
+      };
     }
 
-    async function loadModel(filename) {
+    async function loadPrefab(filename, capacity) {
       const gltf = await gltfLoader.loadAsync(assetRoot + filename);
-      return normalizeModel(gltf.scene);
+      return createPrefab(gltf.scene, capacity);
     }
 
-    function terrainSlope(x, z) {
-      const step = 2;
-      const dx = (terrainHeight(x + step, z) - terrainHeight(x - step, z)) / (step * 2);
-      const dz = (terrainHeight(x, z + step) - terrainHeight(x, z - step)) / (step * 2);
-      return Math.hypot(dx, dz);
+    function addCollision(x, z, radius, kind) {
+      const obstacle = { x: x, z: z, radius: radius, kind: kind };
+      collisionObjects.push(obstacle);
+      const gx = Math.floor(x / collisionCellSize);
+      const gz = Math.floor(z / collisionCellSize);
+      const key = gx + ':' + gz;
+      let cell = collisionGrid.get(key);
+      if (!cell) { cell = []; collisionGrid.set(key, cell); }
+      cell.push(obstacle);
     }
 
-    function randomTerrainPoint(minRadius, maxRadius, maxSlope) {
-      for (let attempt = 0; attempt < 28; attempt++) {
-        const angle = random() * Math.PI * 2;
-        const radius = Math.sqrt(minRadius * minRadius + random() * (maxRadius * maxRadius - minRadius * minRadius));
-        const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
-        if (terrainSlope(x, z) <= maxSlope) return { x: x, z: z };
-      }
-      const angle = random() * Math.PI * 2;
-      const radius = minRadius + random() * (maxRadius - minRadius);
-      return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius };
-    }
-
-    function placeModel(prototype, x, z, height, yaw, alignToGround) {
-      const holder = new THREE.Group();
+    function placePrefab(prefab, x, z, height, yaw, alignToGround, collisionRadius, kind) {
+      if (prefab.count >= prefab.capacity) return;
+      const holder = new THREE.Object3D();
       holder.position.set(x, terrainHeight(x, z), z);
       holder.scale.setScalar(height);
       const turn = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), yaw);
@@ -338,41 +427,142 @@
       } else {
         holder.quaternion.copy(turn);
       }
-      holder.add(prototype.clone(true));
-      scene.add(holder);
+      holder.updateMatrix();
+      const index = prefab.count++;
+      for (const batch of prefab.batches) {
+        batch.setMatrixAt(index, holder.matrix);
+        batch.count = prefab.count;
+      }
+      if (collisionRadius > 0) addCollision(x, z, collisionRadius, kind);
     }
 
-    function scatterModel(prototype, count, settings) {
+    function randomTerrainPoint(minRadius, maxRadius, maxSlope) {
+      for (let attempt = 0; attempt < 36; attempt++) {
+        const angle = random() * Math.PI * 2;
+        const radius = Math.sqrt(minRadius * minRadius + random() * (maxRadius * maxRadius - minRadius * minRadius));
+        const x = Math.cos(angle) * radius, z = Math.sin(angle) * radius;
+        const dx = (terrainHeight(x + 2, z) - terrainHeight(x - 2, z)) / 4;
+        const dz = (terrainHeight(x, z + 2) - terrainHeight(x, z - 2)) / 4;
+        if (Math.hypot(dx, dz) <= maxSlope) return { x: x, z: z };
+      }
+      const angle = random() * Math.PI * 2;
+      const radius = minRadius + random() * (maxRadius - minRadius);
+      return { x: Math.cos(angle) * radius, z: Math.sin(angle) * radius };
+    }
+
+    function randomForestPoint() {
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const area = forestAreas[Math.floor(random() * forestAreas.length)];
+        const angle = random() * Math.PI * 2;
+        const radius = Math.sqrt(random()) * area.radius;
+        const x = area.x + Math.cos(angle) * radius;
+        const z = area.z + Math.sin(angle) * radius;
+        if (Math.hypot(x, z) < 52) continue;
+        if (random() > forestCoverage(x, z)) continue;
+        const dx = (terrainHeight(x + 2, z) - terrainHeight(x - 2, z)) / 4;
+        const dz = (terrainHeight(x, z + 2) - terrainHeight(x, z - 2)) / 4;
+        if (Math.hypot(dx, dz) < 0.62) return { x: x, z: z };
+      }
+      return randomTerrainPoint(70, 425, 0.62);
+    }
+
+    function scatterPrefab(prefab, count, settings) {
       for (let i = 0; i < count; i++) {
-        const point = randomTerrainPoint(settings.minRadius, 425, settings.maxSlope);
+        const point = settings.forestOnly
+          ? randomForestPoint()
+          : randomTerrainPoint(settings.minRadius, 425, settings.maxSlope);
         const height = settings.minHeight + random() * (settings.maxHeight - settings.minHeight);
-        placeModel(prototype, point.x, point.z, height, random() * Math.PI * 2, settings.alignToGround);
+        const radius = settings.colliderRadius
+          ? settings.colliderRadius(height, prefab.footprint)
+          : Math.max(settings.minCollider, Math.min(settings.maxCollider, height * prefab.footprint * 0.72));
+        placePrefab(prefab, point.x, point.z, height, random() * Math.PI * 2, settings.alignToGround, radius, settings.kind);
+      }
+    }
+
+    function finishPrefab(prefab) {
+      for (const batch of prefab.batches) {
+        batch.instanceMatrix.needsUpdate = true;
+        batch.computeBoundingSphere();
       }
     }
 
     async function populateWorldWithModels() {
       try {
-        const [tree1, tree2, fern, smallRock, leafyStone] = await Promise.all([
-          loadModel('tree1.glb'),
-          loadModel('tree2.glb'),
-          loadModel('3d_fern_-_01.glb'),
-          loadModel('small_rock.glb'),
-          loadModel('small_stone_foliage.glb')
+        const [treesA, treesB] = await Promise.all([
+          loadPrefab('tree1.glb', 1500),
+          loadPrefab('tree2.glb', 1500)
         ]);
-        for (let i = 0; i < 148; i++) {
-          const point = randomTerrainPoint(19, 425, 0.68);
-          const tree = random() < 0.52 ? tree1 : tree2;
-          const height = 8.4 + random() * 4.3;
-          placeModel(tree, point.x, point.z, height, random() * Math.PI * 2, false);
+        for (let i = 0; i < 2600; i++) {
+          const point = randomForestPoint();
+          const isA = random() < 0.52;
+          const prefab = isA ? treesA : treesB;
+          const height = 8.8 + random() * 4.8;
+          const trunkRadius = 0.48 + random() * 0.22;
+          placePrefab(prefab, point.x, point.z, height, random() * Math.PI * 2, false, trunkRadius, 'tree');
         }
-        scatterModel(fern, 94, { minRadius: 7, minHeight: 0.65, maxHeight: 1.65, maxSlope: 1.2, alignToGround: true });
-        scatterModel(smallRock, 66, { minRadius: 9, minHeight: 0.42, maxHeight: 2.15, maxSlope: 1.5, alignToGround: true });
-        scatterModel(leafyStone, 24, { minRadius: 13, minHeight: 0.75, maxHeight: 2.8, maxSlope: 1.3, alignToGround: true });
+
+        const [ferns, smallRocks, leafyStones] = await Promise.all([
+          loadPrefab('3d_fern_-_01.glb', 220),
+          loadPrefab('small_rock.glb', 240),
+          loadPrefab('small_stone_foliage.glb', 110)
+        ]);
+        scatterPrefab(ferns, 185, {
+          minRadius: 8, minHeight: 0.72, maxHeight: 1.8, maxSlope: 1.15,
+          minCollider: 0.38, maxCollider: 0.72, forestOnly: true, alignToGround: true, kind: 'fern'
+        });
+        scatterPrefab(smallRocks, 220, {
+          minRadius: 8, minHeight: 0.34, maxHeight: 2.2, maxSlope: 1.4,
+          minCollider: 0.32, maxCollider: 2.1, alignToGround: true, kind: 'rock'
+        });
+        scatterPrefab(leafyStones, 90, {
+          minRadius: 12, minHeight: 0.6, maxHeight: 2.8, maxSlope: 1.1,
+          minCollider: 0.5, maxCollider: 2.4, forestOnly: true, alignToGround: true, kind: 'foliage-rock'
+        });
+
+        for (const prefab of [treesA, treesB, ferns, smallRocks, leafyStones]) finishPrefab(prefab);
+        for (const object of collisionObjects) {
+          const key = Math.floor(object.x / collisionCellSize) + ':' + Math.floor(object.z / collisionCellSize);
+          const cell = collisionGrid.get(key);
+          if (cell && !object._ready) object._ready = true;
+        }
       } catch (error) {
         console.error('Could not load the meadow models:', error);
       }
     }
     populateWorldWithModels();
+
+    function nearbyColliders(x, z) {
+      const candidates = [];
+      const gx = Math.floor(x / collisionCellSize), gz = Math.floor(z / collisionCellSize);
+      for (let dx = -1; dx <= 1; dx++) {
+        for (let dz = -1; dz <= 1; dz++) {
+          const cell = collisionGrid.get((gx + dx) + ':' + (gz + dz));
+          if (cell) candidates.push(...cell);
+        }
+      }
+      return candidates;
+    }
+
+    function resolvePlayerCollisions(x, z) {
+      let px = x, pz = z;
+      const normals = [];
+      const candidates = nearbyColliders(x, z);
+      for (let pass = 0; pass < 3; pass++) {
+        for (const obstacle of candidates) {
+          const dx = px - obstacle.x, dz = pz - obstacle.z;
+          let distance = Math.hypot(dx, dz);
+          const minimum = playerRadius + obstacle.radius;
+          if (distance >= minimum) continue;
+          if (distance < 0.0001) distance = 0.0001;
+          const nx = dx / distance, nz = dz / distance;
+          const push = minimum - distance;
+          px += nx * push;
+          pz += nz * push;
+          normals.push({ x: nx, z: nz });
+        }
+      }
+      return { x: px, z: pz, normals: normals };
+    }
 
     const player = { x: 0, z: 0, vx: 0, vz: 0, jump: 0, jumpVelocity: 0, grounded: true, yaw: -Math.PI / 2, pitch: -0.035, eye: 1.64, phase: 0 };
     const keys = new Set();
@@ -445,8 +635,18 @@
       const blend = 1 - Math.exp(-dt * (inputLength ? 11 : 8));
       player.vx = mix(player.vx, targetX, blend);
       player.vz = mix(player.vz, targetZ, blend);
-      player.x = Math.max(-445, Math.min(445, player.x + player.vx * dt));
-      player.z = Math.max(-445, Math.min(445, player.z + player.vz * dt));
+      const candidateX = Math.max(-445, Math.min(445, player.x + player.vx * dt));
+      const candidateZ = Math.max(-445, Math.min(445, player.z + player.vz * dt));
+      const resolved = resolvePlayerCollisions(candidateX, candidateZ);
+      player.x = resolved.x;
+      player.z = resolved.z;
+      for (const normal of resolved.normals) {
+        const intoObject = player.vx * normal.x + player.vz * normal.z;
+        if (intoObject < 0) {
+          player.vx -= intoObject * normal.x;
+          player.vz -= intoObject * normal.z;
+        }
+      }
 
       if (!player.grounded) {
         player.jumpVelocity -= 20 * dt;
